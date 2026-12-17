@@ -1,4 +1,4 @@
-import Member from "../models/Member.js";
+import Member, { MEMBER_STATUSES } from "../models/Member.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 
 export const listMembers = asyncHandler(async (req, res) => {
@@ -12,8 +12,8 @@ export const createMember = asyncHandler(async (req, res) => {
 
 export const updateMember = asyncHandler(async (req, res) => {
   const { status } = req.body;
-  if (!["paid", "pending"].includes(status)) {
-    return res.status(400).json({ error: "Status must be paid or pending" });
+  if (!MEMBER_STATUSES.includes(status)) {
+    return res.status(400).json({ error: `Status must be ${MEMBER_STATUSES.join(" or ")}` });
   }
   req.member.status = status;
   res.json(await req.member.save());
