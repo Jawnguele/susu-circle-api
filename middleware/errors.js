@@ -1,3 +1,5 @@
+const DUPLICATE_KEY = 11000; // MongoDB's code for "this unique value already exists"
+
 // Reached only when no route matched.
 export function notFound(req, res) {
   res.status(404).json({ error: `No route for ${req.method} ${req.originalUrl}` });
@@ -6,11 +8,11 @@ export function notFound(req, res) {
 // Turns errors we understand into an answer the user can act on.
 function explain(err) {
   if (err.name === "ValidationError") {
-    const messages = Object.values(err.errors).map((e) => e.message);
+    const messages = Object.values(err.errors).map((error) => error.message);
     return { status: 400, message: messages.join(". ") };
   }
   if (err.name === "CastError") return { status: 400, message: `"${err.path}" is not valid` };
-  if (err.code === 11000) return { status: 409, message: "That already exists" };
+  if (err.code === DUPLICATE_KEY) return { status: 409, message: "That already exists" };
   if (err.type === "entity.parse.failed") return { status: 400, message: "That is not valid JSON" };
   if (err.expose && err.status < 500) return { status: err.status, message: err.message };
   return null;
