@@ -85,5 +85,7 @@ await check("delete member", 204, "DELETE", `/members/${member._id}`);
 await check("delete group", 204, "DELETE", `/groups/${group._id}`);
 await check("delete it again", 404, "DELETE", `/groups/${group._id}`);
 
+await check("health", 200, "GET", "/health");
+
 console.log(failed ? `${failed} failed` : "All routes answered as expected");
 process.exit(failed ? 1 : 0);
