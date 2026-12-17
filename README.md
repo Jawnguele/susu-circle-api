@@ -95,3 +95,7 @@ Checklist before and after a deploy:
 2. `npm test`
 
 They cover: Logging in, who may do what, every kind of bad input, deleting a group with everything in it, and adding up contributions exactly.
+
+## Code style
+
+`npm run format` tidies the code with Prettier. `npm run lint` looks for mistakes with ESLint. Run both before a commit.
