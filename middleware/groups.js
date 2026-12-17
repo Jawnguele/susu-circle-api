@@ -1,12 +1,13 @@
 import Group from "../models/Group.js";
+import { isBlank, isPositive } from "../utils/checks.js";
 import { asyncHandler } from "./asyncHandler.js";
 
 export function validateGroup(req, res, next) {
   const { name, amount } = req.body;
-  if (typeof name !== "string" || !name.trim()) {
+  if (isBlank(name)) {
     return res.status(400).json({ error: "The group needs a name" });
   }
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!isPositive(amount)) {
     return res.status(400).json({ error: "The amount must be above 0" });
   }
   next();

@@ -2,11 +2,12 @@ import mongoose from "mongoose";
 import Group from "../models/Group.js";
 import Member from "../models/Member.js";
 import { INVALID_ID } from "./checkId.js";
+import { isBlank } from "../utils/checks.js";
 import { asyncHandler } from "./asyncHandler.js";
 
 export const validateMember = asyncHandler(async (req, res, next) => {
   const { name, groupId } = req.body;
-  if (typeof name !== "string" || !name.trim()) {
+  if (isBlank(name)) {
     return res.status(400).json({ error: "The member needs a name" });
   }
   if (!mongoose.isValidObjectId(groupId)) {
