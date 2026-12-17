@@ -9,6 +9,7 @@ The server for Susu Circle, an app for running a savings group. Express and Mong
 | GET | /auth/me | Protected | Who am I | 200, 401 |
 | GET | /groups | Public | All groups | 200 |
 | GET | /groups/:id | Public | One group | 200, 400, 404 |
+| GET | /groups/:id/total | Public | How much the group has saved | 200, 400, 404 |
 | POST | /groups | Protected | Create a group. Needs `name` and `amount` above 0 | 201, 400, 401 |
 | PATCH | /groups/:id | Owner only | Change name, amount or frequency | 200, 400, 401, 403, 404 |
 | DELETE | /groups/:id | Owner only | Delete a group, its members and contributions | 204, 400, 401, 403, 404 |
@@ -87,3 +88,10 @@ Checklist before and after a deploy:
 - [ ] `/health` answers `"database": "connected"`
 - [ ] `API_URL=<live address> npm run smoke` passes
 - [ ] `SEED_EMAIL=... SEED_PASSWORD=... npm run seed`, run once with the production `MONGO_URI`, added the sample data
+
+## Tests
+
+1. Set `MONGO_URI_TEST` in `.env` to a database whose name ends in `-test`, for example `/susu-test`. The tests empty it, and refuse to run on any other name.
+2. `npm test`
+
+They cover: Logging in, who may do what, every kind of bad input, deleting a group with everything in it, and adding up contributions exactly.

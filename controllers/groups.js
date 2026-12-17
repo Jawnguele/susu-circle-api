@@ -2,6 +2,7 @@ import Group from "../models/Group.js";
 import Member from "../models/Member.js";
 import Contribution from "../models/Contribution.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { sumContributions } from "../utils/sumContributions.js";
 
 export const listGroups = asyncHandler(async (req, res) => {
   res.json(await Group.find().sort({ createdAt: 1 }));
@@ -10,6 +11,11 @@ export const listGroups = asyncHandler(async (req, res) => {
 export function getGroup(req, res) {
   res.json(req.group);
 }
+
+export const getGroupTotal = asyncHandler(async (req, res) => {
+  const contributions = await Contribution.find({ groupId: req.group.id });
+  res.json({ total: sumContributions(contributions), count: contributions.length });
+});
 
 export const createGroup = asyncHandler(async (req, res) => {
   const { name, amount, frequency } = req.body;
