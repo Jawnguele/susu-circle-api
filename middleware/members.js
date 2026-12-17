@@ -18,9 +18,6 @@ export const validateMember = asyncHandler(async (req, res, next) => {
 });
 
 export const findMember = asyncHandler(async (req, res, next) => {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ error: "That id is not valid" });
-  }
   const member = await Member.findById(req.params.id);
   if (!member) return res.status(404).json({ error: "Member not found" });
   req.member = member;
