@@ -1,27 +1,30 @@
-import { db } from "../data/db.js";
+import mongoose from "mongoose";
+import Member from "../models/Member.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
-export function listMembers(req, res) {
+export const listMembers = asyncHandler(async (req, res) => {
   const { groupId } = req.query;
-  res.json(groupId ? db.members.filter((m) => m.groupId === Number(groupId)) : db.members);
-}
+  if (groupId && !mongoose.isValidObjectId(groupId)) {
+    return res.status(400).json({ error: "That id is not valid" });
+  }
+  res.json(await Member.find(groupId ? { groupId: String(groupId) } : {}).sort({ createdAt: 1 }));
+});
 
-export function createMember(req, res) {
+export const createMember = asyncHandler(async (req, res) => {
   const { groupId, name } = req.body;
-  const member = { id: db.nextId.member++, groupId, name: name.trim(), status: "pending" };
-  db.members.push(member);
-  res.status(201).json(member);
-}
+  res.status(201).json(await Member.create({ groupId, name }));
+});
 
-export function updateMember(req, res) {
+export const updateMember = asyncHandler(async (req, res) => {
   const { status } = req.body;
   if (!["paid", "pending"].includes(status)) {
     return res.status(400).json({ error: "Status must be paid or pending" });
   }
   req.member.status = status;
-  res.json(req.member);
-}
+  res.json(await req.member.save());
+});
 
-export function deleteMember(req, res) {
-  db.members = db.members.filter((m) => m !== req.member);
+export const deleteMember = asyncHandler(async (req, res) => {
+  await req.member.deleteOne();
   res.status(204).end();
-}
+});

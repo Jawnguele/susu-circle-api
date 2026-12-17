@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { db } from "../data/db.js";
+import User from "../models/User.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const SALT_ROUNDS = 10;
 
@@ -10,41 +11,32 @@ function readDetails(body) {
   return { email, password };
 }
 
-export async function register(req, res, next) {
-  try {
-    const { email, password } = readDetails(req.body);
-    if (!email.includes("@") || password.length < 8) {
-      return res
-        .status(400)
-        .json({ error: "Use a real email and a password of 8 characters or more" });
-    }
-    if (db.users.some((user) => user.email === email)) {
-      return res.status(409).json({ error: "That email is already registered" });
-    }
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    const user = { id: db.nextUserId++, email, passwordHash };
-    db.users.push(user);
-    res.status(201).json({ id: user.id, email: user.email });
-  } catch (err) {
-    next(err);
+export const register = asyncHandler(async (req, res) => {
+  const { email, password } = readDetails(req.body);
+  if (!email.includes("@") || password.length < 8) {
+    return res
+      .status(400)
+      .json({ error: "Use a real email and a password of 8 characters or more" });
   }
-}
+  if (await User.exists({ email })) {
+    return res.status(409).json({ error: "That email is already registered" });
+  }
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const user = await User.create({ email, passwordHash });
+  res.status(201).json({ id: user.id, email: user.email });
+});
 
-export async function login(req, res, next) {
-  try {
-    const { email, password } = readDetails(req.body);
-    const user = db.users.find((u) => u.email === email);
-    const matches = user && (await bcrypt.compare(password, user.passwordHash));
-    // One message for both cases, so nobody can test which emails exist.
-    if (!matches) return res.status(401).json({ error: "Wrong email or password" });
-    const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, {
-      expiresIn: "2h",
-    });
-    res.json({ token });
-  } catch (err) {
-    next(err);
-  }
-}
+export const login = asyncHandler(async (req, res) => {
+  const { email, password } = readDetails(req.body);
+  const user = await User.findOne({ email });
+  const matches = user && (await bcrypt.compare(password, user.passwordHash));
+  // One message for both cases, so nobody can test which emails exist.
+  if (!matches) return res.status(401).json({ error: "Wrong email or password" });
+  const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, {
+    expiresIn: "2h",
+  });
+  res.json({ token });
+});
 
 export function me(req, res) {
   res.json({ id: req.user.id, email: req.user.email });

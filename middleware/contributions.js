@@ -1,13 +1,18 @@
-import { db } from "../data/db.js";
+import mongoose from "mongoose";
+import Member from "../models/Member.js";
+import { asyncHandler } from "./asyncHandler.js";
 
 // The amount must be above 0 and the member must exist.
-export function validateContribution(req, res, next) {
+export const validateContribution = asyncHandler(async (req, res, next) => {
   const { memberId, amount } = req.body;
   if (!Number.isFinite(amount) || amount <= 0) {
     return res.status(400).json({ error: "The amount must be above 0" });
   }
-  const member = db.members.find((m) => m.id === memberId);
+  if (!mongoose.isValidObjectId(memberId)) {
+    return res.status(400).json({ error: "That id is not valid" });
+  }
+  const member = await Member.findById(memberId);
   if (!member) return res.status(404).json({ error: "Member not found" });
   req.member = member;
   next();
-}
+});

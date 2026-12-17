@@ -1,6 +1,6 @@
 # Susu Circle API
 
-The server for Susu Circle, an app for running a savings group. Express, with data kept in arrays for now.
+The server for Susu Circle, an app for running a savings group. Express and MongoDB, so a restart changes nothing.
 
 | Method | Path | Access | What it does | Answers |
 |---|---|---|---|---|
@@ -8,20 +8,28 @@ The server for Susu Circle, an app for running a savings group. Express, with da
 | POST | /auth/login | Public | Get a token that lasts 2 hours | 200, 401 |
 | GET | /auth/me | Protected | Who am I | 200, 401 |
 | GET | /groups | Public | All groups | 200 |
-| GET | /groups/:id | Public | One group | 200, 404 |
+| GET | /groups/:id | Public | One group | 200, 400, 404 |
 | POST | /groups | Protected | Create a group. Needs `name` and `amount` above 0 | 201, 400, 401 |
 | PATCH | /groups/:id | Owner only | Change name, amount or frequency | 200, 400, 401, 403, 404 |
-| DELETE | /groups/:id | Owner only | Delete a group, its members and contributions | 204, 401, 403, 404 |
+| DELETE | /groups/:id | Owner only | Delete a group, its members and contributions | 204, 400, 401, 403, 404 |
 | GET | /members?groupId=1 | Public | Members, all or for one group | 200 |
 | POST | /members | Protected | Add a member. Needs `groupId` and `name` | 201, 400, 401, 404 |
 | PATCH | /members/:id | Protected | Set `status` to `paid` or `pending` | 200, 400, 401, 404 |
-| DELETE | /members/:id | Protected | Remove a member | 204, 401, 404 |
+| DELETE | /members/:id | Protected | Remove a member | 204, 400, 401, 404 |
 | GET | /contributions?groupId=1 | Public | Contributions, all or for one group | 200 |
 | POST | /contributions | Protected | Record one. Needs `memberId` and `amount` above 0 | 201, 400, 401, 404 |
 
+## Setup
+
+1. Create a free cluster on MongoDB Atlas, with a database user and your IP address allowed.
+2. Copy its connection string into `MONGO_URI`, and add a database name at the end, for example `/susu-dev`.
+3. Put a long random string in `JWT_SECRET`. `openssl rand -hex 32` makes one.
+
+`.env` is in `.gitignore` and must never be committed.
+
 ## Run it
 
-`npm install`, copy `.env.example` to `.env`, fill in `JWT_SECRET` with a long random string, then `npm run dev`. In a second terminal, `npm run smoke` calls every route and checks the answers.
+`npm install`, copy `.env.example` to `.env`, fill in the two secrets (see Setup), then `npm run dev`. In a second terminal, `npm run smoke` calls every route and checks the answers.
 
 ## Folders
 
@@ -30,7 +38,8 @@ server.js        sets up and mounts, nothing else
 routes/          which path runs which functions
 controllers/     what each route does
 middleware/      steps shared by routes
-data/            the groups, members and contributions
+models/          User, Group, Member and Contribution
+data/            the database connection
 scripts/         the smoke test
 ```
 

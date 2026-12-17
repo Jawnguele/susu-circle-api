@@ -1,19 +1,17 @@
-import { db } from "../data/db.js";
+import mongoose from "mongoose";
+import Contribution from "../models/Contribution.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
-export function listContributions(req, res) {
+export const listContributions = asyncHandler(async (req, res) => {
   const { groupId } = req.query;
-  const all = db.contributions;
-  res.json(groupId ? all.filter((c) => c.groupId === Number(groupId)) : all);
-}
+  if (groupId && !mongoose.isValidObjectId(groupId)) {
+    return res.status(400).json({ error: "That id is not valid" });
+  }
+  res.json(await Contribution.find(groupId ? { groupId: String(groupId) } : {}).sort({ date: 1 }));
+});
 
-export function createContribution(req, res) {
-  const contribution = {
-    id: db.nextId.contribution++,
-    groupId: req.member.groupId,
-    memberId: req.member.id,
-    amount: req.body.amount,
-    date: new Date().toISOString().slice(0, 10),
-  };
-  db.contributions.push(contribution);
+export const createContribution = asyncHandler(async (req, res) => {
+  const { groupId, id: memberId } = req.member;
+  const contribution = await Contribution.create({ groupId, memberId, amount: req.body.amount });
   res.status(201).json(contribution);
-}
+});

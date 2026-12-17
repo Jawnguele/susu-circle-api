@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { connectDB } from "./data/connectDB.js";
 import { logger } from "./middleware/logger.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 import authRouter from "./routes/auth.js";
@@ -23,4 +24,5 @@ app.use("/contributions", contributionsRouter);
 app.use(notFound);
 app.use(errorHandler);
 
+await connectDB();
 app.listen(PORT, () => console.log(`Susu Circle API on http://localhost:${PORT}`));

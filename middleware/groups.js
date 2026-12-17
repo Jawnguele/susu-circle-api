@@ -1,4 +1,6 @@
-import { db } from "../data/db.js";
+import mongoose from "mongoose";
+import Group from "../models/Group.js";
+import { asyncHandler } from "./asyncHandler.js";
 
 export function validateGroup(req, res, next) {
   const { name, amount } = req.body;
@@ -12,9 +14,12 @@ export function validateGroup(req, res, next) {
 }
 
 // Looks the group up once and leaves it on req.group for the controller.
-export function findGroup(req, res, next) {
-  const group = db.groups.find((g) => g.id === Number(req.params.id));
+export const findGroup = asyncHandler(async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: "That id is not valid" });
+  }
+  const group = await Group.findById(req.params.id);
   if (!group) return res.status(404).json({ error: "Group not found" });
   req.group = group;
   next();
-}
+});
