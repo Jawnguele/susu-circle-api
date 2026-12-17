@@ -1,12 +1,10 @@
-import mongoose from "mongoose";
-
-const STATES = ["disconnected", "connected", "connecting", "disconnecting"];
+import { dbState, isDbConnected } from "../utils/dbState.js";
 
 export function health(req, res) {
-  const state = mongoose.connection.readyState;
-  res.status(state === 1 ? 200 : 503).json({
-    status: state === 1 ? "ok" : "unavailable",
-    database: STATES[state] ?? "unknown",
+  const ok = isDbConnected();
+  res.status(ok ? 200 : 503).json({
+    status: ok ? "ok" : "unavailable",
+    database: dbState(),
     uptimeSeconds: Math.round(process.uptime()),
   });
 }

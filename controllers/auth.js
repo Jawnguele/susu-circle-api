@@ -16,11 +16,9 @@ function readDetails(body) {
 export const register = asyncHandler(async (req, res) => {
   const { email, password } = readDetails(req.body);
   if (!email.includes("@") || password.length < MIN_PASSWORD_LENGTH) {
-    return res
-      .status(400)
-      .json({
-        error: `Use a real email and a password of ${MIN_PASSWORD_LENGTH} characters or more`,
-      });
+    return res.status(400).json({
+      error: `Use a real email and a password of ${MIN_PASSWORD_LENGTH} characters or more`,
+    });
   }
   if (await User.exists({ email })) {
     return res.status(409).json({ error: "That email is already registered" });
