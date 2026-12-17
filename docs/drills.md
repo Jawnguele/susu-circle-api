@@ -2,13 +2,13 @@
 
 Run on 17 December 2026 on one computer, against a local database. Repeat them on the live service after the first deploy and add the results here.
 
-| # | What was broken | What users saw | What the logs or the API said | Recovery |
-|---|---|---|---|---|
-| 1 | Stopped the database while the API was running | "We cannot reach the database. Please try again soon." with a Try again button | `/health` answered 503 with `"database": "disconnected"`, in 2 ms and not after a long wait | Restarted the database. Still 503 after 6 seconds, `ok` when checked again about 6 seconds later. No API restart needed |
-| 2 | Started the API with the database off | The API never starts | `Could not connect to MongoDB (MongooseServerSelectionError). Check MONGO_URI and Atlas Network Access.` Exit code 1 | Fix `MONGO_URI` or start the database |
-| 3 | Started the API with no `MONGO_URI` | The API never starts | `MONGO_URI is not set.` Exit code 1 | Set the variable |
-| 4 | Set `CLIENT_URL` to the wrong address | The browser blocks every answer | The API logged `GET /groups 200`. The answer did not allow the app's address. A healthy log with a broken app points to CORS | Correct `CLIENT_URL` |
-| 5 | Changed `JWT_SECRET` while someone was logged in | "Your login has expired. Please log in again" | `POST /groups 401` | Nothing to fix. People log in again |
+| #   | What was broken                                  | What users saw                                                                 | What the logs or the API said                                                                                                | Recovery                                                                                                                |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | Stopped the database while the API was running   | "We cannot reach the database. Please try again soon." with a Try again button | `/health` answered 503 with `"database": "disconnected"`, in 2 ms and not after a long wait                                  | Restarted the database. Still 503 after 6 seconds, `ok` when checked again about 6 seconds later. No API restart needed |
+| 2   | Started the API with the database off            | The API never starts                                                           | `Could not connect to MongoDB (MongooseServerSelectionError). Check MONGO_URI and Atlas Network Access.` Exit code 1         | Fix `MONGO_URI` or start the database                                                                                   |
+| 3   | Started the API with no `MONGO_URI`              | The API never starts                                                           | `MONGO_URI is not set.` Exit code 1                                                                                          | Set the variable                                                                                                        |
+| 4   | Set `CLIENT_URL` to the wrong address            | The browser blocks every answer                                                | The API logged `GET /groups 200`. The answer did not allow the app's address. A healthy log with a broken app points to CORS | Correct `CLIENT_URL`                                                                                                    |
+| 5   | Changed `JWT_SECRET` while someone was logged in | "Your login has expired. Please log in again"                                  | `POST /groups 401`                                                                                                           | Nothing to fix. People log in again                                                                                     |
 
 ## Found by drill 1
 
