@@ -1,10 +1,13 @@
 import express from "express";
 import cors from "cors";
+import { logger } from "./middleware/logger.js";
+import { notFound, errorHandler } from "./middleware/errors.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 app.use(cors());
 app.use(express.json());
+app.use(logger);
 
 let groups = [
   { id: 1, name: "Makola Traders", amount: 200, frequency: "weekly" },
@@ -86,5 +89,8 @@ app.post("/contributions", (req, res) => {
   contributions.push(contribution);
   res.status(201).json(contribution);
 });
+
+app.use(notFound);
+app.use(errorHandler);
 
 app.listen(PORT, () => console.log(`Susu Circle API on http://localhost:${PORT}`));
