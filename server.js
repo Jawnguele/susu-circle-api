@@ -1,7 +1,9 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { logger } from "./middleware/logger.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
+import authRouter from "./routes/auth.js";
 import groupsRouter from "./routes/groups.js";
 import membersRouter from "./routes/members.js";
 import contributionsRouter from "./routes/contributions.js";
@@ -13,6 +15,7 @@ app.use(cors());
 app.use(express.json());
 app.use(logger);
 
+app.use("/auth", authRouter);
 app.use("/groups", groupsRouter);
 app.use("/members", membersRouter);
 app.use("/contributions", contributionsRouter);

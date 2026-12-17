@@ -10,9 +10,25 @@ export function getGroup(req, res) {
 
 export function createGroup(req, res) {
   const { name, amount, frequency = "weekly" } = req.body;
-  const group = { id: db.nextId.group++, name: name.trim(), amount, frequency };
+  const group = {
+    id: db.nextId.group++,
+    name: name.trim(),
+    amount,
+    frequency,
+    ownerId: req.user.id,
+  };
   db.groups.push(group);
   res.status(201).json(group);
+}
+
+export function updateGroup(req, res) {
+  const { name, amount, frequency } = req.body;
+  Object.assign(req.group, {
+    name: name.trim(),
+    amount,
+    frequency: frequency ?? req.group.frequency,
+  });
+  res.json(req.group);
 }
 
 export function deleteGroup(req, res) {

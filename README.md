@@ -2,22 +2,26 @@
 
 The server for Susu Circle, an app for running a savings group. Express, with data kept in arrays for now.
 
-| Method | Path | What it does | Answers |
-|---|---|---|---|
-| GET | /groups | All groups | 200 |
-| GET | /groups/:id | One group | 200, 404 |
-| POST | /groups | Create a group. Needs `name` and `amount` above 0 | 201, 400 |
-| DELETE | /groups/:id | Delete a group, its members and contributions | 204, 404 |
-| GET | /members?groupId=1 | Members, all or for one group | 200 |
-| POST | /members | Add a member. Needs `groupId` and `name` | 201, 400, 404 |
-| PATCH | /members/:id | Set `status` to `paid` or `pending` | 200, 400, 404 |
-| DELETE | /members/:id | Remove a member | 204, 404 |
-| GET | /contributions?groupId=1 | Contributions, all or for one group | 200 |
-| POST | /contributions | Record one. Needs `memberId` and `amount` above 0 | 201, 400, 404 |
+| Method | Path | Access | What it does | Answers |
+|---|---|---|---|---|
+| POST | /auth/register | Public | Create an account | 201, 400, 409 |
+| POST | /auth/login | Public | Get a token that lasts 2 hours | 200, 401 |
+| GET | /auth/me | Protected | Who am I | 200, 401 |
+| GET | /groups | Public | All groups | 200 |
+| GET | /groups/:id | Public | One group | 200, 404 |
+| POST | /groups | Protected | Create a group. Needs `name` and `amount` above 0 | 201, 400, 401 |
+| PATCH | /groups/:id | Owner only | Change name, amount or frequency | 200, 400, 401, 403, 404 |
+| DELETE | /groups/:id | Owner only | Delete a group, its members and contributions | 204, 401, 403, 404 |
+| GET | /members?groupId=1 | Public | Members, all or for one group | 200 |
+| POST | /members | Protected | Add a member. Needs `groupId` and `name` | 201, 400, 401, 404 |
+| PATCH | /members/:id | Protected | Set `status` to `paid` or `pending` | 200, 400, 401, 404 |
+| DELETE | /members/:id | Protected | Remove a member | 204, 401, 404 |
+| GET | /contributions?groupId=1 | Public | Contributions, all or for one group | 200 |
+| POST | /contributions | Protected | Record one. Needs `memberId` and `amount` above 0 | 201, 400, 401, 404 |
 
 ## Run it
 
-`npm install`, then `npm run dev`. In a second terminal, `npm run smoke` calls every route and checks the answers.
+`npm install`, copy `.env.example` to `.env`, fill in `JWT_SECRET` with a long random string, then `npm run dev`. In a second terminal, `npm run smoke` calls every route and checks the answers.
 
 ## Folders
 
@@ -35,6 +39,8 @@ scripts/         the smoke test
 | Name | What it does |
 |---|---|
 | `logger` | Prints the method and path of every request |
+| `requireAuth` | Checks the token and puts the user on `req.user` (401) |
+| `checkGroupOwner` | Lets only the owner change or delete a group (403) |
 | `validateGroup` | Stops a new group with no name or an amount of 0 or less (400) |
 | `findGroup` | Finds the group in the path and puts it on `req.group` (404 if missing) |
 | `validateMember`, `findMember` | The same two jobs for members |

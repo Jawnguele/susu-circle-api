@@ -1,12 +1,21 @@
 import { Router } from "express";
-import { listGroups, getGroup, createGroup, deleteGroup } from "../controllers/groups.js";
+import {
+  listGroups,
+  getGroup,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+} from "../controllers/groups.js";
+import { requireAuth } from "../middleware/requireAuth.js";
+import { checkGroupOwner } from "../middleware/checkGroupOwner.js";
 import { validateGroup, findGroup } from "../middleware/groups.js";
 
 const router = Router();
 
 router.get("/", listGroups);
-router.post("/", validateGroup, createGroup);
+router.post("/", requireAuth, validateGroup, createGroup);
 router.get("/:id", findGroup, getGroup);
-router.delete("/:id", findGroup, deleteGroup);
+router.patch("/:id", requireAuth, findGroup, checkGroupOwner, validateGroup, updateGroup);
+router.delete("/:id", requireAuth, findGroup, checkGroupOwner, deleteGroup);
 
 export default router;
