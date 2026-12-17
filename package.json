@@ -1,0 +1,19 @@
+{
+  "name": "susu-circle-api",
+  "version": "1.0.0",
+  "description": "The server for Susu Circle: groups, members and contributions",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.3"
+  }
+}
