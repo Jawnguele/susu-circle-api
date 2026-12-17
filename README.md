@@ -18,3 +18,26 @@ The server for Susu Circle, an app for running a savings group. Express, with da
 ## Run it
 
 `npm install`, then `npm run dev`. In a second terminal, `npm run smoke` calls every route and checks the answers.
+
+## Folders
+
+```
+server.js        sets up and mounts, nothing else
+routes/          which path runs which functions
+controllers/     what each route does
+middleware/      steps shared by routes
+data/            the groups, members and contributions
+scripts/         the smoke test
+```
+
+## Middleware, in the order it runs
+
+| Name | What it does |
+|---|---|
+| `logger` | Prints the method and path of every request |
+| `validateGroup` | Stops a new group with no name or an amount of 0 or less (400) |
+| `findGroup` | Finds the group in the path and puts it on `req.group` (404 if missing) |
+| `validateMember`, `findMember` | The same two jobs for members |
+| `validateContribution` | Checks the amount is above 0 (400) and the member exists (404) |
+| `notFound` | Answers 404 when no route matched. Second to last |
+| `errorHandler` | Turns any error into a JSON answer. Always last |
