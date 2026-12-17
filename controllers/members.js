@@ -1,13 +1,8 @@
-import mongoose from "mongoose";
 import Member from "../models/Member.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 
 export const listMembers = asyncHandler(async (req, res) => {
-  const { groupId } = req.query;
-  if (groupId && !mongoose.isValidObjectId(groupId)) {
-    return res.status(400).json({ error: "That id is not valid" });
-  }
-  res.json(await Member.find(groupId ? { groupId: String(groupId) } : {}).sort({ createdAt: 1 }));
+  res.json(await Member.find(req.filter).sort({ createdAt: 1 }));
 });
 
 export const createMember = asyncHandler(async (req, res) => {
