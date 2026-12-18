@@ -17,3 +17,14 @@ During the outage the app showed a logged-in person as logged out, and stayed th
 ## Retries
 
 With the connection cut, the app sent a GET 3 times and a POST once. A POST is never repeated, so a contribution cannot be saved twice.
+
+## Live, 18 December 2026
+
+Repeated on the live service (Render, https://susu-circle-api-sc5e.onrender.com) with the live app (Vercel, https://susu-circle-ebon.vercel.app).
+
+| #   | What was broken                                                   | What the browser showed                                                                                                                            | What the logs or the API said                                                                                                  | Recovery                                                                                  |
+| --- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| 4   | Set `CLIENT_URL` on Render to `https://wrong-address.example.com` | From the live app, every request failed with `TypeError: Failed to fetch`. The console said the answer had no `Access-Control-Allow-Origin` header | `GET /health 200` in the Render log. The answer allowed only the wrong address. A healthy log with a broken app points to CORS | Set `CLIENT_URL` back to the Vercel address and redeployed. The app reached the API again |
+| 5   | Sent a request with an old, badly signed login token              | Not seen in the app (no live account was used)                                                                                                     | `POST /groups 401` with `Your login has expired. Please log in again`. A GET of the public list still answered 200             | Nothing to fix. People log in again                                                       |
+
+Screenshots of the live service: `docs/screenshots/`.
