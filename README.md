@@ -60,7 +60,7 @@ scripts/         the smoke test
 
 ## Deployment
 
-Live API: _add the Render address here after the first deploy_
+Live API: https://susu-circle-api-sc5e.onrender.com (free plan: the first request after 15 quiet minutes takes about a minute)
 
 Render web service settings:
 
